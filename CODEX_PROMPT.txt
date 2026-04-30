@@ -1,0 +1,37 @@
+Task for Codex
+
+Create a high-fidelity HTML/CSS reconstruction of `reference/target_reference.png`.
+
+Use all transparent PNG assets in `/assets`. Do not use the target reference as a visible background.
+
+Build:
+- `index.html`
+- inline CSS or `/styles.css`, your choice
+- no external framework
+
+Requirements:
+1. Fixed desktop hero artboard, ratio matching target_reference.png.
+2. Header recreated as editable HTML:
+   - Lan-bridge logo/wordmark
+   - Solutions active
+   - Technology, Industries, Resources, About Us
+   - English selector
+   - Contact us button
+3. Left copy recreated as editable HTML.
+4. Main title exactly two lines:
+   Connected language solutions
+   for global teams
+5. Use the right-side assets:
+   - globe.png
+   - ribbon.png
+   - four service cards
+   - small decorative tiles
+   - red nodes and arcs
+6. Match positions, proportions, colors, and visual hierarchy of the reference.
+7. Brand red: #f1173d.
+8. Warm-white premium B2B style.
+9. Add basic responsive scaling only after desktop layout is close.
+
+Deliver:
+- Final working page
+- Short note listing which assets were used and what was adjusted.
