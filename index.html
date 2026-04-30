@@ -1,20 +1,405 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lan-bridge Hero Reconstruction</title>
-  <style>
-    body { margin: 0; background: #fff; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
-    .note { padding: 32px; color: #111821; }
-    .note code { background: #f6f6f6; padding: 2px 6px; border-radius: 4px; }
-  </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lan-bridge Solutions</title>
+<style>
+  :root{
+    --red:#f1173d;
+    --ink:#111821;
+    --muted:#626971;
+    --line:#eee5e2;
+    --warm:#fffdfc;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#fff;color:var(--ink)}
+  body{
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    overflow-x:hidden;
+  }
+
+  /*
+    Fixed composition based on the target hero image.
+    The page is intentionally built as one artboard, not a generic reflowing layout.
+  */
+  .hero{
+    position:relative;
+    width:min(100vw, 2048px);
+    aspect-ratio:2048/1152;
+    min-height:760px;
+    margin:0 auto;
+    overflow:hidden;
+    background:
+      radial-gradient(900px 620px at 76% 42%, rgba(241,23,61,.035), transparent 72%),
+      radial-gradient(580px 380px at 24% 56%, rgba(255,255,255,.95), transparent 80%),
+      linear-gradient(180deg,#ffffff 0%,#fffdfc 100%);
+    border-radius:0 0 46px 46px;
+  }
+
+  /* Header */
+  .header{
+    position:absolute;
+    left:0;right:0;top:0;
+    height:138px;
+    padding:0 64px;
+    display:flex;
+    align-items:center;
+    border-bottom:1px solid rgba(238,229,226,.92);
+    background:rgba(255,255,255,.42);
+    z-index:60;
+  }
+  .brand{
+    position:relative;
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:52px;
+    line-height:1;
+    letter-spacing:-.06em;
+    font-weight:500;
+    color:#111821;
+    white-space:nowrap;
+  }
+  .brand:after{
+    content:"";
+    position:absolute;
+    right:-15px;
+    top:3px;
+    width:22px;
+    height:10px;
+    border-radius:100% 20% 100% 20%;
+    background:var(--red);
+    transform:rotate(-35deg);
+  }
+  .nav{
+    position:absolute;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    display:flex;
+    align-items:center;
+    gap:64px;
+    font-size:17px;
+  }
+  .nav a{
+    position:relative;
+    color:#262b32;
+    text-decoration:none;
+    font-weight:500;
+    white-space:nowrap;
+  }
+  .nav a.active{
+    color:var(--red);
+    font-weight:700;
+  }
+  .nav a.active:after{
+    content:"";
+    position:absolute;
+    left:50%;
+    bottom:-34px;
+    transform:translateX(-50%);
+    width:56px;
+    height:4px;
+    border-radius:99px;
+    background:var(--red);
+  }
+  .tools{
+    margin-left:auto;
+    display:flex;
+    align-items:center;
+    gap:42px;
+    font-size:16px;
+    color:#20252c;
+  }
+  .language{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    white-space:nowrap;
+  }
+  .globe-icon{
+    width:19px;
+    height:19px;
+    border:1.8px solid #20252c;
+    border-radius:50%;
+    position:relative;
+    display:inline-block;
+  }
+  .globe-icon:before{
+    content:"";
+    position:absolute;
+    left:3px;right:3px;top:8px;
+    border-top:1.7px solid #20252c;
+  }
+  .globe-icon:after{
+    content:"";
+    position:absolute;
+    top:3px;bottom:3px;left:8px;
+    border-left:1.7px solid #20252c;
+  }
+  .contact{
+    height:64px;
+    min-width:160px;
+    border-radius:10px;
+    border:0;
+    background:var(--red);
+    color:#fff;
+    text-decoration:none;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:700;
+    font-size:17px;
+    box-shadow:0 12px 24px rgba(241,23,61,.15);
+  }
+
+  /* Left copy */
+  .copy{
+    position:absolute;
+    left:104px;
+    top:330px;
+    width:780px;
+    z-index:45;
+  }
+  .eyebrow{
+    color:var(--red);
+    font-size:21px;
+    line-height:1;
+    font-weight:600;
+    margin:0 0 30px;
+  }
+  h1{
+    margin:0;
+    font-family:Georgia,"Times New Roman",serif;
+    color:#111821;
+    font-size:66px;
+    line-height:1.12;
+    letter-spacing:-.058em;
+    font-weight:500;
+  }
+  h1 span{
+    display:block;
+    white-space:nowrap;
+  }
+  .sub{
+    margin:42px 0 0;
+    font-size:29px;
+    line-height:1.42;
+    color:var(--muted);
+    letter-spacing:-.03em;
+    font-weight:400;
+  }
+  .lead{
+    margin:44px 0 0;
+    width:555px;
+    color:#666b72;
+    font-size:17px;
+    line-height:1.82;
+    font-weight:500;
+  }
+  .ctas{
+    margin-top:55px;
+    display:flex;
+    align-items:center;
+    gap:62px;
+  }
+  .primary{
+    height:68px;
+    width:268px;
+    border-radius:9px;
+    border:0;
+    background:var(--red);
+    color:#fff;
+    text-decoration:none;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    font-size:17px;
+    font-weight:800;
+    box-shadow:0 18px 38px rgba(241,23,61,.18);
+  }
+  .secondary{
+    position:relative;
+    color:var(--red);
+    text-decoration:none;
+    font-size:18px;
+    font-weight:700;
+    padding-bottom:9px;
+  }
+  .secondary:after{
+    content:"";
+    position:absolute;
+    left:0;right:0;bottom:0;
+    height:2px;
+    background:rgba(241,23,61,.70);
+  }
+
+  /* Right visual: all assets share the same artboard coordinate system */
+  .visual{
+    position:absolute;
+    inset:0;
+    z-index:10;
+    pointer-events:none;
+  }
+  .asset{
+    position:absolute;
+    display:block;
+    user-select:none;
+    -webkit-user-drag:none;
+  }
+
+  .globe{
+    left:850px;
+    top:170px;
+    width:820px;
+    opacity:.66;
+    z-index:14;
+    mix-blend-mode:multiply;
+    filter:saturate(.95) brightness(1.05);
+  }
+  .ribbon{
+    left:625px;
+    top:120px;
+    width:1390px;
+    opacity:.98;
+    z-index:18;
+    mix-blend-mode:multiply;
+  }
+
+  .orbit{
+    position:absolute;
+    border:1.25px solid rgba(241,23,61,.20);
+    border-radius:50%;
+    z-index:12;
+  }
+  .o1{left:810px;top:260px;width:700px;height:330px;transform:rotate(8deg)}
+  .o2{left:885px;top:328px;width:650px;height:475px;transform:rotate(-12deg)}
+  .o3{left:630px;top:512px;width:745px;height:246px;transform:rotate(-10deg);opacity:.62}
+  .o4{left:1180px;top:495px;width:560px;height:270px;transform:rotate(8deg);opacity:.55}
+  .dash{
+    position:absolute;
+    border:2px dotted rgba(241,23,61,.68);
+    border-radius:50%;
+    z-index:22;
+  }
+  .d1{left:920px;top:224px;width:510px;height:236px;border-color:rgba(241,23,61,.68) transparent transparent transparent;transform:rotate(7deg)}
+  .d2{left:838px;top:548px;width:535px;height:248px;border-color:rgba(241,23,61,.68) transparent transparent transparent;transform:rotate(18deg)}
+  .d3{left:1388px;top:392px;width:255px;height:385px;border-color:transparent rgba(241,23,61,.66) transparent transparent;transform:rotate(-4deg)}
+
+  .node{
+    position:absolute;
+    width:15px;
+    height:15px;
+    border-radius:50%;
+    background:#fff;
+    border:4px solid var(--red);
+    box-shadow:0 0 0 4px rgba(241,23,61,.10);
+    z-index:31;
+  }
+  .n1{left:930px;top:300px}.n2{left:862px;top:411px}.n3{left:1148px;top:392px}.n4{left:1248px;top:603px}.n5{left:1510px;top:291px}.n6{left:1347px;top:534px}.n7{left:1060px;top:695px}
+
+  .tile{
+    position:absolute;
+    z-index:24;
+    opacity:.86;
+    filter:drop-shadow(0 14px 26px rgba(33,20,20,.06));
+  }
+  .tile-map{left:760px;top:234px;width:210px}
+  .tile-chat{left:700px;top:456px;width:88px}
+  .tile-audio{left:1458px;top:540px;width:124px}
+  .tile-play{left:1019px;top:758px;width:88px}
+  .tile-aa{left:1227px;top:832px;width:62px}
+
+  .card{
+    position:absolute;
+    z-index:34;
+    opacity:.995;
+    filter:saturate(1.02) contrast(1.01) drop-shadow(0 18px 30px rgba(33,20,20,.08));
+  }
+  .card-translation{left:1035px;top:150px;width:356px}
+  .card-events{left:1280px;top:334px;width:356px}
+  .card-ai{left:750px;top:555px;width:356px}
+  .card-creative{left:1222px;top:665px;width:356px}
+
+  @media(max-width:1200px){
+    .hero{
+      width:100vw;
+      aspect-ratio:auto;
+      min-height:980px;
+      border-radius:0;
+    }
+    .header{
+      height:84px;
+      padding:0 20px;
+    }
+    .brand{font-size:30px}
+    .nav{display:none}
+    .tools{gap:14px}
+    .language{display:none}
+    .contact{height:42px;min-width:112px;font-size:14px;border-radius:9px}
+    .copy{
+      left:24px;
+      top:128px;
+      width:calc(100% - 48px);
+    }
+    h1{font-size:42px;line-height:1.13}
+    h1 span{white-space:normal}
+    .sub{font-size:22px;margin-top:24px}
+    .lead{width:auto;font-size:15px;margin-top:24px}
+    .ctas{gap:24px;flex-wrap:wrap;margin-top:32px}
+    .primary{height:54px;width:196px}
+    .visual{
+      transform:translate(-640px,245px) scale(.75);
+      transform-origin:top left;
+    }
+  }
+</style>
 </head>
 <body>
-  <div class="note">
-    <h1>Lan-bridge Hero Reconstruction Project</h1>
-    <p>Give this folder to Codex and ask it to follow <code>CODEX_PROMPT.txt</code> and <code>AGENTS.md</code>.</p>
-    <p>The transparent PNG assets are in <code>/assets</code>. The target reference is in <code>/reference</code>.</p>
-  </div>
+  <main class="hero" aria-label="Lan-bridge Solutions hero">
+    <header class="header">
+      <div class="brand">Lan-bridge</div>
+      <nav class="nav" aria-label="Main navigation">
+        <a class="active" href="#">Solutions</a>
+        <a href="#">Technology</a>
+        <a href="#">Industries</a>
+        <a href="#">Resources</a>
+        <a href="#">About Us</a>
+      </nav>
+      <div class="tools">
+        <div class="language"><span class="globe-icon"></span><span>English</span><span>⌄</span></div>
+        <a class="contact" href="#">Contact us</a>
+      </div>
+    </header>
+
+    <section class="copy">
+      <p class="eyebrow">Solutions</p>
+      <h1><span>Connected language solutions</span><span>for global teams</span></h1>
+      <p class="sub">Built around content, events,<br>data, and creative delivery</p>
+      <p class="lead">Lan-bridge helps organizations localize content, support multilingual events, build language data workflows, and adapt creative assets across markets.</p>
+      <div class="ctas">
+        <a class="primary" href="#">Explore solutions</a>
+        <a class="secondary" href="#">Speak with an expert</a>
+      </div>
+    </section>
+
+    <section class="visual" aria-hidden="true">
+      <img class="asset globe" src="assets/globe.png" alt="">
+      <div class="orbit o1"></div><div class="orbit o2"></div><div class="orbit o3"></div><div class="orbit o4"></div>
+      <div class="dash d1"></div><div class="dash d2"></div><div class="dash d3"></div>
+      <div class="node n1"></div><div class="node n2"></div><div class="node n3"></div><div class="node n4"></div><div class="node n5"></div><div class="node n6"></div><div class="node n7"></div>
+
+      <img class="asset ribbon" src="assets/ribbon.png" alt="">
+      <img class="asset tile tile-map" src="assets/tile_map.png" alt="">
+      <img class="asset tile tile-chat" src="assets/tile_chat.png" alt="">
+      <img class="asset tile tile-audio" src="assets/tile_audio_waveform.png" alt="">
+      <img class="asset tile tile-play" src="assets/tile_play.png" alt="">
+      <img class="asset tile tile-aa" src="assets/tile_aa.png" alt="">
+
+      <img class="asset card card-translation" src="assets/card_translation.png" alt="">
+      <img class="asset card card-events" src="assets/card_events.png" alt="">
+      <img class="asset card card-ai" src="assets/card_ai.png" alt="">
+      <img class="asset card card-creative" src="assets/card_creative.png" alt="">
+    </section>
+  </main>
 </body>
 </html>
